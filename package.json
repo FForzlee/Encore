@@ -1,0 +1,19 @@
+{
+  "name": "encore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Encore · 离线歌曲剪辑",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/editor.cjs && node tests/flac.cjs"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/win32-x64": "^4.1.0",
+    "@wasm-audio-decoders/flac": "^0.2.12",
+    "fflate": "^0.8.2",
+    "lamejs": "^1.2.1",
+    "libflacjs": "^5.6.0",
+    "playwright-core": "^1.66.1",
+    "spdx-license-list": "^6.12.0"
+  }
+}

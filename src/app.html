@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; img-src data:; connect-src 'none'">
+<title>Encore · 歌曲剪辑</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#182e2a;font:14px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--green:#08795e;--edge:#dce4df;--muted:#657773}
+main{width:min(1050px,94%);margin:auto;padding-bottom:28px}header,.row,footer,.btns,button,.tools,.settings,.field,.entry,.controls{display:flex;align-items:center;gap:10px}
+header{padding:26px 0 22px}header strong{font-size:23px;letter-spacing:2px}header span{color:var(--muted);border-left:1px solid #ccd7d0;padding-left:14px;margin-left:2px}
+.brand{background:#103e35;color:#8df3c9;padding:7px;border-radius:12px;width:39px;height:39px}
+.push{margin-left:auto}.hint,small,footer{color:var(--muted);font-size:13px}.tiny{font-size:12px}.row{min-width:0}svg{display:block;flex-shrink:0;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer;white-space:nowrap;background:white;border:1px solid var(--edge);height:40px;border-radius:10px;padding:0 14px;justify-content:center;gap:7px;font-weight:550;transition:background .14s}
+button:hover,select:hover{background:#eef6f1;border-color:#b9cec3}button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:default}.bare{background:transparent;border-color:transparent;padding:0 9px}.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#09624e}.ink{background:#193d35;border-color:#193d35;color:white}.ink:hover{background:#27574c}
+:focus-visible{outline:3px solid #36af91;outline-offset:2px}section{background:white;border:1px solid var(--edge);border-radius:21px;padding:24px 26px;box-shadow:0 4px 14px #223e2f04,0 2px 3px #20392c03}
+.cover{width:59px;height:59px;border-radius:12px;background:repeating-radial-gradient(circle at 66% 52%,#27463f 0px,#122f2d 1px,#17372d 3px);position:relative;overflow:hidden;flex-shrink:0;margin-right:5px}
+.cover:before,.cover:after{content:"";position:absolute}.cover:before{width:22px;height:22px;background:#ffc596;border:6px solid #ed8c64;border-radius:50%;top:14px;left:22px;box-sizing:border-box}
+.cover:after{background:#83e2be;width:85px;height:53px;transform:rotate(36deg);top:38px;left:-40px;border-radius:40%}
+h1,h2,p{margin:0}h1{font-size:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}h2{font-size:17px}.meta{min-width:0}.meta p{margin-top:3px}.tag,#count{color:var(--green);background:#e6f6ef;border-radius:6px;padding:2px 7px;font-size:12px;white-space:nowrap}
+#scope{position:relative;margin-top:20px;background:#132f2d;color:#d0e4dc;border-radius:15px;overflow:hidden;user-select:none}
+#timeline{display:block;width:100%;height:205px;touch-action:none;cursor:crosshair}
+.tools{padding:6px 15px 10px;font-size:12px;color:#bbd3cd;min-height:40px}.tools button{background:transparent;color:#e1f1ec;border:0;padding:0 6px;height:28px}.tools button:hover{background:#295049}.tools svg{width:16px}.tools input{accent-color:#83edc2;width:100px;height:5px;cursor:pointer}#zoomTxt{min-width:38px;text-align:center}
+.controls{display:grid;grid-template-columns:1fr auto 1fr;padding:18px 0;gap:8px;border-bottom:1px solid #e8eeea}.timer,.digits,input.time{font:500 14px/1.4 Consolas,"SFMono-Regular",monospace;font-variant-numeric:tabular-nums}.timer b{font-size:19px;color:var(--green)}.timer span{color:var(--muted)}.controls>.btns:last-child{justify-self:end}
+#play{border-radius:30px;height:46px;padding:0 21px;font-size:15px}#play svg{fill:currentColor}#loop[aria-pressed=true],#all[aria-pressed=true]{color:#00674c;background:#ddf7eb;border-color:transparent}.sq{width:38px;padding:0}.settings{gap:18px;flex-wrap:wrap;align-items:flex-end;padding:19px 0 20px}
+.label{font-size:13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;color:#4b625b}.mark{padding:0 4px;height:22px;font-size:12px;background:transparent;border:0;color:var(--green)}
+.field{gap:0;border:1px solid var(--edge);border-radius:10px;overflow:hidden;height:40px}.field button{border:0;border-radius:0;width:34px;padding:0;font-size:18px}.field svg{width:14px}.time{width:90px;text-align:center;border:none;padding:0}
+.field:focus-within{border-color:var(--green)}.time:focus{outline:none}select{min-width:104px;appearance:auto;font-weight:400;padding:0 9px}.duration{height:40px;display:flex;align-items:center;min-width:78px;font-size:16px}.flt{margin-left:auto}
+.action{border-top:1px solid #e8eeea;padding-top:18px;flex-wrap:wrap}.action button{height:43px}.action .primary{padding:0 21px}#fmt{height:43px}#summary{font-size:13px;color:var(--muted)}#tray{margin-top:17px;padding-top:18px;padding-bottom:18px}#bulk{height:35px;font-size:13px}
+.entry{border-top:1px solid #e8eeea;padding-top:12px;margin-top:12px}.entry input{min-width:0;width:100%;background:#f7f9f7;border:1px solid var(--edge);border-radius:8px;padding:8px 10px}.entry .digits{font-size:12px;color:var(--muted);white-space:nowrap}
+footer{justify-content:space-between;font-size:12px;padding:12px 2px}footer button{font-size:12px;height:28px}dialog{border:none;max-width:min(460px,92vw);border-radius:18px;color:inherit;padding:24px}dialog::backdrop{background:#0a211e80}dialog p{padding-top:14px;line-height:1.75}dialog pre{white-space:pre-wrap;max-height:32vh;overflow:auto;font-size:11px}details{margin-top:16px}summary{cursor:pointer}kbd{border:1px solid #cedbd4;background:#f6f9f6;border-radius:4px;padding:1px 6px}
+#toast,#drop{position:fixed;left:50%;transform:translateX(-50%);z-index:5;background:#102f2c;color:white;padding:13px 20px;border-radius:12px;max-width:94vw;text-align:center;box-shadow:0 6px 22px #0002;bottom:24px;width:max-content}#drop{inset:12px;transform:none;width:auto;max-width:none;align-content:center;background:#0b473ced;font-size:22px;border:2px dashed #9ddfbe;pointer-events:none}
+[hidden]{display:none!important}
+@media(max-width:900px){section{padding:18px}.settings{gap:12px}.controls{grid-template-columns:1fr auto}.timer{grid-column:1/-1;text-align:center}.flt{margin-left:0}.settings>div{flex-grow:1}.field{justify-content:space-between}.settings select{width:100%}.action #summary{display:none}header{padding:15px 0}.tools{gap:4px}.btns{gap:6px}}
+@media(max-width:650px){.wide,header span,.tools .tip{display:none}.cover{width:45px;height:45px}.cover:before{left:16px;top:10px}h1{font-size:16px}.meta .row{gap:4px;flex-wrap:wrap}.tag{font-size:10px}.meta p{font-size:11px}section{padding:13px;border-radius:16px}.tools{justify-content:center}.tools .push{margin:0}#timeline{height:165px}#scope{margin-top:14px}.controls{display:flex;flex-wrap:wrap;justify-content:center;padding:13px 0}.timer{width:100%}.controls button{height:36px;font-size:13px;padding:0 9px}.controls .sq{width:31px}#play{height:41px;padding:0 14px;font-size:14px}.settings{gap:10px;padding:14px 0}.settings>div{width:29%;min-width:0}.settings>div:nth-child(-n+2){width:45%}.time{min-width:0;width:82px;font-size:13px}.field button{width:28px}.settings select{min-width:0}.duration{font-size:14px}.action{gap:6px;padding-top:13px}.action button,.action .primary,#open,#fmt{font-size:13px;padding:0 9px;min-width:0}.action>*{flex-grow:1}#fmt{max-width:98px}.entry{gap:3px;flex-wrap:wrap}.entry input{width:100%}.entry .digits{margin-right:auto}footer{font-size:11px}.hint{font-size:12px}#tray .hint{margin-top:7px}}
+</style></head><body>
+<main>
+<header><svg class="brand" viewBox="0 0 28 28" style="stroke-width:3"><path d="M3 12v4M8.5 7v14M14 3v22M19.5 9v10M25 12v4"/></svg><strong>Encore</strong><span>歌曲剪辑</span>
+<div class="push row hint"><i data-icon="lock"></i>本地处理</div><button class="bare" id="help"><i data-icon="help"></i>使用说明</button></header>
+<section>
+<div class="row"><div class="cover"></div><div class="meta"><div class="row"><h1 id="title">潮汐来信</h1><span class="tag" id="demo">示例音乐</span></div><p id="info" class="hint"></p></div>
+<input type="file" id="file"  hidden><button id="open" class="ink push"><i data-icon="upload"></i>打开歌曲</button></div>
+<div id="scope"><canvas id="timeline" aria-label="音频波形，点击定位，拖动框选片段，也可在下方输入时间"></canvas>
+<div class="tools"><span class="tip">点击定位　·　拖动框选　·　拖动两端调整范围</span><button id="minus" class="push" aria-label="缩小波形"><i data-icon="minus"></i></button><input id="zoom" aria-label="缩放" type="range" min="0" max="6" value="0" step=".1"><button id="plus" aria-label="放大波形"><i data-icon="plus"></i></button><span id="zoomTxt">1×</span><button id="fit">全曲</button></div></div>
+<div class="controls">
+<div class="timer"><b id="clock"></b><span id="total"></span></div>
+<div class="btns"><button class="sq bare" id="back" title="回到选段开头" aria-label="回到选段开头"><i data-icon="back"></i></button><button class="primary" id="play"></button><button id="loop" class="bare" aria-pressed="false" title="循环选段 (L)"><i data-icon="loop"></i>循环</button></div>
+<div class="btns"><button id="all" class="bare" aria-pressed="false"><i data-icon="music"></i>播放全曲</button></div></div>
+<div class="settings">
+<div><div class="label"><label for="a">起点</label><button class="mark" id="markA" title="将播放位置设为起点">标记 I</button></div><div class="field"><button data-shift="a,-1" aria-label="起点提前 0.1 秒">−</button><input class="time" id="a" spellcheck="false"><button data-shift="a,1" aria-label="起点推后 0.1 秒">+</button></div></div>
+<div><div class="label"><label for="b">终点</label><button class="mark" id="markB" title="将播放位置设为终点">标记 O</button></div><div class="field"><button data-shift="b,-1" aria-label="终点提前 0.1 秒">−</button><input class="time" id="b" spellcheck="false"><button data-shift="b,1" aria-label="终点推后 0.1 秒">+</button></div></div>
+<div><span class="label">片段时长</span><strong class="digits duration" id="dur"></strong></div>
+<div class="flt"><label class="label" for="fadeIn">淡入</label><select id="fadeIn"></select></div>
+<div><label class="label" for="fadeOut">淡出</label><select id="fadeOut"></select></div>
+</div>
+<div class="row action"><span id="summary"></span><button id="add" class="push"><i data-icon="plus"></i>加入列表</button><select id="fmt" aria-label="导出格式"><option>MP3</option><option>FLAC</option><option>WAV</option></select><button class="primary" id="save"><i data-icon="download"></i>导出片段</button></div>
+</section>
+<section id="tray"><div class="row"><h2>片段列表</h2><span id="count">0</span><button class="push" id="bulk" hidden><i data-icon="download"></i>打包导出 ZIP</button></div><div id="items"></div>
+<p class="hint" id="note">同一首歌可以截取多段，也可以换歌后继续添加。</p></section>
+<footer><span>拖入本地音频即可打开 · MP3 / WAV / FLAC / M4A 等</span><button class="bare" id="credits">关于Encore</button></footer>
+</main>
+<div id="drop" hidden>松开鼠标，打开这首歌</div><div id="toast" role="status" hidden></div>
+<dialog id="manual"><div class="row"><h2>用Encore剪一段歌</h2><button class="bare push" onclick="this.closest('dialog').close()">关闭</button></div>
+<p>把本地音乐拖到窗口，或点「打开歌曲」。文件只在浏览器中处理。内置 FLAC 解码器，其余格式取决于浏览器，不支持加密的音乐平台缓存。</p>
+<p>点波形定位，拖动框选，拖两端调整。放大后可用滚轮平移。时间框接受 <b>01:23.45</b> 或 <b>83.45</b>，加减按钮每次调整 0.1 秒。</p>
+<p>点「播放全曲」边听边按 <kbd>I</kbd> 标起点、<kbd>O</kbd> 标终点。按 <kbd>空格</kbd> 播放选段或暂停，按 <kbd>L</kbd> 切换循环。淡入淡出仅作用于选段试听和导出。</p>
+<p>「导出片段」直接下载当前选段。也可加入列表，修改名称后打包成 ZIP，每段独立一个文件。切换歌曲保留列表，刷新或关闭页面会清空，请及时导出。</p>
+<p>打开 FLAC 后默认导出 FLAC，保留常见的 16 位或 24 位精度、采样率及声道数。其他位深按 16 或 24 位输出。仅导出音频，不复制封面与标签。MP3 按 44.1 kHz 编码，可能有少量延迟。WAV 输出 16 位 PCM。多声道转 MP3 或 WAV 时混合为立体声。</p>
+<details id="about"><summary>关于Encore和开源许可</summary><p>示例曲《潮汐来信》在本机合成。MP3 编码使用 LAME（lame.sourceforge.net）和 Alex Zhukov 的 lamejs 1.2.1。ZIP 使用 fflate 0.8.2。FLAC 使用 @wasm-audio-decoders/flac 和 libflacjs 离线处理。</p><pre>@@LICENSE@@</pre></details></dialog>
+<script>@@LAME@@</script>
+<script>@@ZIP@@</script>
+<script>@@CODE@@</script></body></html>
